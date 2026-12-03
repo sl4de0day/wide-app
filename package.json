@@ -1,6 +1,6 @@
 {
   "name": "wide-app",
-  "version": "0.8271126",
+  "version": "0.9031226",
   "description": "Prompt-only AI workspace for building and securing web projects without a full IDE",
   "private": true,
   "workspaces": [
