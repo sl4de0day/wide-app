@@ -373,9 +373,7 @@ let userDataDirCache = null;
 function userDataDir() {
   if (userDataDirCache) return userDataDirCache;
   const root = portableRoot();
-  const base = process.platform === 'win32'
-    ? (process.env.APPDATA || path.join(os.homedir(), 'AppData', 'Roaming'))
-    : (process.env.XDG_CONFIG_HOME || path.join(os.homedir(), '.config'));
+  const base = process.env.APPDATA || path.join(os.homedir(), 'AppData', 'Roaming');
   const dir = root ? path.join(root, 'data') : path.join(base, 'wide');
   try { fs.mkdirSync(dir, { recursive: true }); } catch {}
   userDataDirCache = dir;
@@ -425,7 +423,7 @@ const app = {
   getPath(name) {
     switch (name) {
       case 'userData': return userDataDir();
-      case 'appData': return process.env.APPDATA || (process.platform === 'win32' ? path.join(os.homedir(), 'AppData', 'Roaming') : (process.env.XDG_CONFIG_HOME || path.join(os.homedir(), '.config')));
+      case 'appData': return process.env.APPDATA || path.join(os.homedir(), 'AppData', 'Roaming');
       case 'temp': return os.tmpdir();
       case 'home': return os.homedir();
       case 'exe': return process.execPath;

@@ -28,7 +28,7 @@ const mainOut = path.join(ROOT, 'out', 'main', 'index.js');
 const rendererOut = path.join(ROOT, 'out', 'renderer', 'index.html');
 if (!fs.existsSync(mainOut) || !fs.existsSync(rendererOut)) {
   console.log('Building renderer and backend...');
-  cp.execSync('npm run build:linux', { cwd: ROOT, stdio: 'inherit' });
+  cp.execSync('npm run build:app', { cwd: ROOT, stdio: 'inherit' });
 }
 
 if (fs.existsSync(OUT_DIR)) {
@@ -71,7 +71,7 @@ const pkg = {
   name: 'wide-app',
   version,
   description: 'Wide App Windows Runtime',
-  main: 'scripts/host-linux.cjs',
+  main: 'scripts/host.cjs',
   private: true,
 };
 fs.writeFileSync(path.join(APP_DIR, 'package.json'), JSON.stringify(pkg, null, 2), 'utf8');

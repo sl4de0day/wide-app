@@ -390,7 +390,7 @@ function registerAiStoreHandlers() {
       const record = await readAiSession(chatId);
       if (record) {
         const safe = chatId.replace(/[^a-zA-Z0-9_-]/g, "");
-        const appDataBase = process.env.APPDATA || (process.platform === "win32" ? node_path.join(node_os.homedir(), "AppData", "Roaming") : (process.env.XDG_CONFIG_HOME || node_path.join(node_os.homedir(), ".config")));
+        const appDataBase = process.env.APPDATA || node_path.join(node_os.homedir(), "AppData", "Roaming");
         const activeRecord = {
           id: String(chatId),
           root: String(projectPath || record.root || ""),

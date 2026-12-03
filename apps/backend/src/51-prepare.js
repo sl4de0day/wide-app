@@ -84,11 +84,9 @@ const MANAGER_BOOTSTRAP = {
   dotnet: { package: "Microsoft.DotNet.SDK.9", label: ".NET SDK" },
   rustup: { package: "Rustlang.Rustup", label: "Rust" },
   cs: {
-    archive: process.platform === "win32"
-      ? { github: "coursier/coursier", asset: /^cs-x86_64-pc-win32\.zip$/, file: "cs.zip" }
-      : { github: "coursier/coursier", asset: /^cs-x86_64-pc-linux\.gz$/, file: "cs.gz" },
-    bin: process.platform === "win32" ? ["cs-x86_64-pc-win32.exe", "cs.exe"] : ["cs-x86_64-pc-linux", "cs"],
-    rename: process.platform === "win32" ? "cs.exe" : "cs",
+    archive: { github: "coursier/coursier", asset: /^cs-x86_64-pc-win32\.zip$/, file: "cs.zip" },
+    bin: ["cs-x86_64-pc-win32.exe", "cs.exe"],
+    rename: "cs.exe",
     label: "Coursier"
   },
   java: { package: "EclipseAdoptium.Temurin.21.JDK", label: "Java" },
@@ -100,32 +98,6 @@ const MANAGER_BOOTSTRAP = {
     label: "Elixir"
   },
   ollama: { package: "Ollama.Ollama", label: "Ollama" },
-};
-
-const PACMAN_PACKAGES = {
-  gem: "ruby",
-  go: "go",
-  npm: "nodejs npm",
-  python: "python python-pip",
-  dotnet: "dotnet-sdk",
-  rustup: "rustup",
-  java: "jdk-openjdk",
-  erl: "erlang",
-  elixir: "elixir",
-  ollama: "ollama",
-};
-
-const APT_PACKAGES = {
-  gem: "ruby-full",
-  go: "golang-go",
-  npm: "nodejs npm",
-  python: "python3 python3-pip",
-  dotnet: "dotnet-sdk-8.0",
-  rustup: "rustup",
-  java: "default-jdk",
-  erl: "erlang",
-  elixir: "elixir",
-  ollama: "ollama",
 };
 
 const PROVISIONERS = {
@@ -187,7 +159,7 @@ const PROVISIONERS = {
   erlang: {
     archive: {
       github: "erlang-ls/erlang_ls",
-      asset: process.platform === "win32" ? /^erlang_ls-windows-.*\.tar\.gz$/ : /^erlang_ls-linux-.*\.tar\.gz$/,
+      asset: /^erlang_ls-windows-.*\.tar\.gz$/,
       file: "erlang_ls.tar.gz",
       binaries: ["erlang_ls", "erlang_ls.cmd", "erlang_ls.bat"],
     },
@@ -246,10 +218,8 @@ const PROVISIONERS = {
 const TOOL_PROVISIONERS = {
   trufflehog: {
     kind: "asset",
-    archive: process.platform === "win32"
-      ? { github: "trufflesecurity/trufflehog", asset: /^trufflehog_.*_windows_amd64\.tar\.gz$/, file: "trufflehog.tar.gz" }
-      : { github: "trufflesecurity/trufflehog", asset: /^trufflehog_.*_linux_amd64\.tar\.gz$/, file: "trufflehog.tar.gz" },
-    find: process.platform === "win32" ? /^trufflehog\.exe$/i : /^trufflehog$/i,
+    archive: { github: "trufflesecurity/trufflehog", asset: /^trufflehog_.*_windows_amd64\.tar\.gz$/, file: "trufflehog.tar.gz" },
+    find: /^trufflehog\.exe$/i,
     provides: "trufflehog",
     binOnPath: true
   },
@@ -991,64 +961,10 @@ async function bootstrapManager(manager, track = null) {
       : { ok: false, toolchain: bootstrap.label, detail: run.detail ?? "" };
   }
 
-  if (manager === "rustup") {
-    const curl = await commandExists("curl");
-    const sh = await commandExists("sh");
-    if (curl && sh) {
-      const run = await runManager("sh", ["-c", "curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y"], { track });
-      if (run.ok) {
-        await refreshPath();
-        const at = await commandExists("rustup");
-        if (at) return { ok: true, path: at };
-      }
-    }
-  }
-
-  const isArch = (await commandExists("pacman")) || node_fs.existsSync("/etc/arch-release");
-  const isDebian = (await commandExists("apt")) || node_fs.existsSync("/etc/debian_version");
-
-  const pkgName = isArch ? PACMAN_PACKAGES[manager] : isDebian ? APT_PACKAGES[manager] : null;
-
-  if (isArch && pkgName) {
-    const pkexec = await commandExists("pkexec");
-    if (pkexec) {
-      const args = ["pacman", "-S", "--noconfirm", ...pkgName.split(/\s+/)];
-      const run = await runManager("pkexec", args, { track });
-      if (run.ok) {
-        await refreshPath();
-        const at = await commandExists(manager);
-        if (at) return { ok: true, path: at };
-      }
-    }
-    return {
-      ok: false,
-      toolchain: bootstrap.label,
-      detail: `Please install ${bootstrap.label} using: sudo pacman -S ${pkgName}`,
-    };
-  }
-
-  if (isDebian && pkgName) {
-    const pkexec = await commandExists("pkexec");
-    if (pkexec) {
-      const args = ["apt", "install", "-y", ...pkgName.split(/\s+/)];
-      const run = await runManager("pkexec", args, { track });
-      if (run.ok) {
-        await refreshPath();
-        const at = await commandExists(manager);
-        if (at) return { ok: true, path: at };
-      }
-    }
-    return {
-      ok: false,
-      toolchain: bootstrap.label,
-      detail: `Please install ${bootstrap.label} using: sudo apt install -y ${pkgName}`,
-    };
-  }
-
   return {
     ok: false,
     toolchain: bootstrap.label,
-    detail: `Please install ${bootstrap.label} using your Linux package manager.`,
+    detail: `Automatic installation of ${bootstrap.label} is only available on Windows.`,
   };
 }
 
@@ -1236,9 +1152,7 @@ async function prepareServer(id, track) {
 
     if (!spec) {
       return fail("manual", {
-        detail: process.platform === "win32"
-          ? "There is no Windows build of this server to install."
-          : "There is no automated installer for this server on Linux.",
+        detail: "There is no Windows build of this server to install.",
       });
     }
 

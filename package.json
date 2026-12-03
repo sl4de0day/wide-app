@@ -10,20 +10,16 @@
     "setup": "npm install && npm run configure",
     "configure": "node scripts/cmake.cjs configure",
     "build": "npm run build:renderer && npm run build:backend && npm run build:host",
-    "build:linux": "npm run build:renderer && npm run build:backend",
+    "build:app": "npm run build:renderer && npm run build:backend",
     "build:renderer": "npm --prefix apps/renderer run build",
     "build:backend": "node apps/backend/build.cjs",
     "build:host": "node scripts/cmake.cjs build",
     "package": "node scripts/package-win.cjs",
     "package:win": "node scripts/package-win.cjs",
-    "package:linux": "node scripts/package-linux.cjs",
-    "package:deb": "node scripts/build-deb.cjs",
-    "package:rpm": "node scripts/build-rpm.cjs",
-    "package:arch": "node scripts/build-arch.cjs",
-    "package:appimage": "node scripts/build-appimage.cjs",
     "checksums": "node scripts/generate-checksums.cjs",
-    "package:all": "npm run package:win && npm run package:linux && npm run package:deb && npm run package:rpm && npm run package:arch && npm run package:appimage && npm run checksums",
+    "package:all": "npm run package:win && npm run checksums",
     "dev:renderer": "npm --prefix apps/renderer run dev",
+    "dev": "electron scripts/host.cjs --dev",
     "typecheck": "npm --prefix apps/renderer run typecheck && node node_modules/typescript/bin/tsc -p apps/backend/tsconfig.json --noEmit",
     "test": "npm run test:unit && npm run test:smoke",
     "test:unit": "npm --prefix apps/renderer run test",
@@ -33,8 +29,6 @@
     "sync:check": "node scripts/sync-shared.cjs --from current --check",
     "sync:rules": "node scripts/sync-rules.cjs",
     "start": "node scripts/start.cjs",
-    "start:linux": "electron scripts/host-linux.cjs",
-    "dev:linux": "electron scripts/host-linux.cjs --dev",
     "scan": "node scripts/scan.cjs",
     "pitcher": "node scripts/pitcher-run.cjs",
     "catcher": "node scripts/catcher-run.cjs"
@@ -62,5 +56,5 @@
     "pg": "^8.23.1",
     "zod": "^4.6.7"
   },
-  "main": "scripts/host-linux.cjs"
+  "main": "scripts/host.cjs"
 }

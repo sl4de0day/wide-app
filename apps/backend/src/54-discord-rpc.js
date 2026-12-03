@@ -26,7 +26,6 @@ function getDiscordPipePaths() {
 
   const env = process.env;
   const dirs = [
-    env.XDG_RUNTIME_DIR,
     env.TMPDIR,
     env.TMP,
     env.TEMP,

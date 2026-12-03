@@ -9,7 +9,6 @@ release/
 *.log
 installer/pkg/
 installer/src/
-installer/*.pkg.tar.*
 .vscode/
 scratch/
 .DS_Store

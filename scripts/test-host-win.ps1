@@ -26,7 +26,6 @@ function Invoke-SidecarEarlyReadiness {
   $psi.RedirectStandardError = $false
   $psi.CreateNoWindow = $true
   $psi.EnvironmentVariables["APPDATA"] = $tmpConfig
-  $psi.EnvironmentVariables["XDG_CONFIG_HOME"] = $tmpConfig
 
   $proc = [System.Diagnostics.Process]::Start($psi)
   try {
@@ -182,8 +181,8 @@ try {
   }
 
   $expectedTitle = Resolve-ExpectedTitle
-  $prevXdg = $env:XDG_CONFIG_HOME
-  $env:XDG_CONFIG_HOME = $tmpConfig
+  $prevAppData = $env:APPDATA
+  $env:APPDATA = $tmpConfig
   $proc = Start-Process -FilePath $targetExe -PassThru
   try {
     $hwnd = [IntPtr]::Zero
@@ -236,7 +235,7 @@ try {
 
     Write-Output "[host-win] PASS packaged host window ($expectedTitle, Zoomed=$zoomed, Rect=${width}x${height}, UIAReady=$uiaReady)"
   } finally {
-    $env:XDG_CONFIG_HOME = $prevXdg
+    $env:APPDATA = $prevAppData
     $prevPref = $ErrorActionPreference
     $ErrorActionPreference = "SilentlyContinue"
     if ($proc -and -not $proc.HasExited) {

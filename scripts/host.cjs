@@ -194,10 +194,6 @@ function closeBrowserTab(tabId) {
 function startSidecar() {
   const sidecarScript = path.join(ROOT, 'sidecar', 'sidecar.cjs');
   const env = { ...process.env };
-  if (!env.XDG_CONFIG_HOME) {
-    env.XDG_CONFIG_HOME = path.join(os.homedir(), '.config');
-  }
-
   env.ELECTRON_RUN_AS_NODE = '1';
   const nodeExec = process.execPath;
 
@@ -305,55 +301,8 @@ async function handleSidecarMessage(msg) {
             }).unref();
             setTimeout(() => app.exit(0), 500);
             result = { ok: true };
-          } else if (updatePath.endsWith('.AppImage')) {
-            fs.chmodSync(updatePath, 0o755);
-            if (process.env.APPIMAGE) {
-              fs.copyFileSync(updatePath, process.env.APPIMAGE);
-              fs.chmodSync(process.env.APPIMAGE, 0o755);
-              app.relaunch({ execPath: process.env.APPIMAGE });
-              setTimeout(() => app.exit(0), 1000);
-              result = { ok: true };
-            } else {
-              cp.spawn(updatePath, [], { detached: true, stdio: 'ignore' }).unref();
-              setTimeout(() => app.exit(0), 1000);
-              result = { ok: true };
-            }
-          } else if (updatePath.endsWith('.pkg.tar.zst')) {
-            const hasPkexec = fs.existsSync('/usr/bin/pkexec');
-            if (hasPkexec) {
-              cp.spawn('pkexec', ['pacman', '-U', '--noconfirm', updatePath], {
-                detached: true,
-                stdio: 'ignore',
-              }).unref();
-              result = { ok: true, background: true };
-            } else {
-              cp.spawn('sh', ['-c', `$TERMINAL -e sudo pacman -U "${updatePath}" || xdg-open "${path.dirname(updatePath)}"`], {
-                detached: true,
-                stdio: 'ignore',
-              }).unref();
-              result = { ok: true };
-            }
-          } else if (updatePath.endsWith('.tar.gz') || updatePath.endsWith('.tar.zst')) {
-            const isOpt = ROOT.startsWith('/opt');
-            const flag = updatePath.endsWith('.zst') ? '--zstd' : '-z';
-            if (isOpt && fs.existsSync('/usr/bin/pkexec')) {
-              cp.spawn('pkexec', ['tar', flag, '-xf', updatePath, '-C', ROOT], {
-                detached: true,
-                stdio: 'ignore',
-              }).unref();
-              result = { ok: true, background: true };
-            } else {
-              const extract = cp.spawnSync('tar', [flag, '-xf', updatePath, '-C', ROOT]);
-              if (extract.status === 0) {
-                app.relaunch();
-                setTimeout(() => app.exit(0), 1000);
-                result = { ok: true };
-              } else {
-                result = { ok: false, error: extract.stderr?.toString() || 'Archive extraction failed' };
-              }
-            }
           } else {
-            result = { ok: false, error: 'Unsupported update format for Linux.' };
+            result = { ok: false, error: 'Unsupported update format.' };
           }
         } catch (err) {
           result = { ok: false, error: String((err && err.message) || err) };
@@ -509,7 +458,7 @@ app.whenReady().then(() => {
     show: false,
     titleBarStyle: 'hidden',
     webPreferences: {
-      preload: path.join(__dirname, 'preload-linux.cjs'),
+      preload: path.join(__dirname, 'preload.cjs'),
       contextIsolation: false,
       nodeIntegration: false,
       sandbox: false,

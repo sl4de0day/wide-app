@@ -6,8 +6,8 @@ const ROOT = path.resolve(__dirname, '..');
 
 const fsRoot = require('node:fs');
 const os = require('node:os');
-const smokeOwnedConfigDir = !process.env.XDG_CONFIG_HOME;
-const testConfigDir = process.env.XDG_CONFIG_HOME || path.join(os.tmpdir(), `wide-smoke-${process.pid}`);
+const smokeOwnedConfigDir = !process.env.WIDE_SMOKE_CONFIG_DIR;
+const testConfigDir = process.env.WIDE_SMOKE_CONFIG_DIR || path.join(os.tmpdir(), `wide-smoke-${process.pid}`);
 fsRoot.mkdirSync(testConfigDir, { recursive: true });
 if (smokeOwnedConfigDir) {
   process.on('exit', () => {
@@ -18,7 +18,6 @@ const child = cp.spawn(process.execPath, [path.join(__dirname, 'sidecar.cjs')], 
   stdio: ['pipe', 'pipe', 'inherit'],
   env: {
     ...process.env,
-    XDG_CONFIG_HOME: testConfigDir,
     APPDATA: testConfigDir,
     LOCALAPPDATA: testConfigDir,
     WIDE_NO_AUTO_RULES_SYNC: process.env.WIDE_NO_AUTO_RULES_SYNC || '1',

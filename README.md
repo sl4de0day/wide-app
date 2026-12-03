@@ -22,9 +22,8 @@
 
 **Wide App is for people who want to work only through prompts and do not need an advanced IDE. Point it at a project folder, describe what you want, and Wide's AI agents write the code, run the commands, and audit the result for security issues. When you need the editor, debugger, and pentest workbench, open the same project in [Wide IDE](https://github.com/sl4de0day/wide-ide).**
 
-Wide App is a high-performance cross-platform application designed for speed and minimal resource usage:
+Wide App is a high-performance Windows application designed for speed and minimal resource usage:
 - **Windows:** Electron desktop host with automated, checksum-verified background updates.
-- **Linux:** Lightweight Wayland/X11 host running on dedicated Chromium runtime with multi-distro packaging.
 - **Core Engine:** High-speed React renderer paired with a multi-threaded Node.js backend sidecar.
 
 ## Features
@@ -36,34 +35,12 @@ Wide App is a high-performance cross-platform application designed for speed and
 - **AI Integration.** Pluggable multi-provider architecture supporting local offline inference via Ollama, cloud providers (Gemini, Claude, DeepSeek), and your existing Claude Code, Codex, and Antigravity subscriptions.
 - **Session Management.** Complete conversation history with fast search, message pinning, grouped timestamp categorization, and instant workspace switching.
 - **Cross-App Chat Synchronization.** Shares conversation state with Wide IDE (`active-chat.json`) and enables instant transition via the title bar.
-- **Desktop Experience.** Maximized window management and native dark/light theme adaptation on Windows and Linux.
+- **Desktop Experience.** Maximized window management and native dark/light theme adaptation on Windows.
 
 ## Installation
 
 ### Windows
 Download the latest `Wide-App-Setup-*.exe` from the [Releases](https://github.com/sl4de0day/wide-app/releases/latest) page and run it. Wide App installs per user, so no administrator rights are required, and it places convenient shortcuts on your desktop and start menu.
-
-### Linux
-Download the package corresponding to your Linux distribution from [Releases](https://github.com/sl4de0day/wide-app/releases/latest):
-- **Universal (.AppImage):**
-  ```bash
-  chmod +x Wide-App-*-x86_64.AppImage
-  ./Wide-App-*-x86_64.AppImage
-  ```
-- **Ubuntu / Debian / Kali / Mint (.deb):**
-  ```bash
-  sudo apt install ./wide-app_*_amd64.deb
-  ```
-- **Fedora / RHEL / openSUSE (.rpm):**
-  ```bash
-  sudo dnf install ./wide-app-*.rpm
-  ```
-- **Arch Linux / Manjaro (.pkg.tar.zst):**
-  ```bash
-  sudo pacman -U ./wide-app-*.pkg.tar.zst
-  ```
-
-Wide App on Linux features native Wayland support, high DPI scaling, and desktop launcher integration.
 
 ## Building from source
 
@@ -78,24 +55,6 @@ Requirements:
 npm install
 npm run build
 npm run package:win
-```
-
-### Linux
-Requirements:
-- Linux (x86_64)
-- Node.js 18 or newer
-- npm
-
-```bash
-npm install
-npm run build:linux
-
-npm run package:appimage
-npm run package:deb
-npm run package:rpm
-npm run package:arch
-
-npm run package:all
 ```
 
 ## The Wide Ecosystem

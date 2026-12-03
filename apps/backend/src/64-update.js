@@ -6,33 +6,14 @@ const WIDE_MAX_ATTEMPTS = 2;
 
 function findReleaseAsset(assets) {
   if (!Array.isArray(assets)) return null;
-  if (process.platform === "win32") {
-    return assets.find((a) => a && typeof a.name === "string" && WIDE_ASSET_RE.test(a.name));
-  }
-  const valid = assets.filter((a) => a && typeof a.name === "string");
-  if (process.env.APPIMAGE) {
-    const ai = valid.find((a) => /\.AppImage$/i.test(a.name));
-    if (ai) return ai;
-  }
-  if (node_fs.existsSync("/etc/arch-release")) {
-    const arch = valid.find((a) => /\.pkg\.tar\.zst$/i.test(a.name));
-    if (arch) return arch;
-  }
-  const ai = valid.find((a) => /\.AppImage$/i.test(a.name));
-  if (ai) return ai;
-  const tar = valid.find((a) => /linux-x64\.tar\.(zst|gz)$/i.test(a.name));
-  if (tar) return tar;
-  return valid.find((a) => /linux|AppImage|pkg\.tar/i.test(a.name)) || null;
+  return assets.find((a) => a && typeof a.name === "string" && WIDE_ASSET_RE.test(a.name)) || null;
 }
 
 function resolveStagedPath(version, assetName) {
   if (assetName) {
     return node_path.join(node_os.tmpdir(), assetName);
   }
-  const ext = process.platform === "win32" ? ".exe" : ".tar.gz";
-  const base = process.platform === "win32" ? "Wide-App-Setup-" : "wide-app-";
-  const suffix = process.platform === "win32" ? "" : "-linux-x64";
-  return node_path.join(node_os.tmpdir(), `${base}${version || "latest"}${suffix}${ext}`);
+  return node_path.join(node_os.tmpdir(), `Wide-App-Setup-${version || "latest"}.exe`);
 }
 
 function compareVersions(a, b) {
@@ -255,9 +236,6 @@ function registerUpdateHandlers() {
     const target = resolveStagedPath(version, assetName);
     const staged = await sha256File(target);
     if (staged && staged === expected) {
-      if (process.platform !== "win32" && (target.endsWith(".AppImage") || target.endsWith(".sh"))) {
-        await promises.chmod(target, 0o755).catch(() => {});
-      }
       await clearAttempt(version);
       return { ok: true, path: target, verified: true, cached: true };
     }
@@ -279,10 +257,6 @@ function registerUpdateHandlers() {
       await noteAttempt(version);
       broadcast("update:progress", { phase: "download", state: "error", error: "checksum" });
       return { ok: false, error: "The downloaded update did not match its published checksum." };
-    }
-
-    if (process.platform !== "win32" && (target.endsWith(".AppImage") || target.endsWith(".sh"))) {
-      await promises.chmod(target, 0o755).catch(() => {});
     }
 
     await clearAttempt(version);

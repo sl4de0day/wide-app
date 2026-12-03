@@ -1055,20 +1055,6 @@ fn resolve_user_data_dir(exe_dir: &Path) -> PathBuf {
         }
         std::env::temp_dir().join("wide")
     }
-    #[cfg(not(windows))]
-    {
-        if let Ok(xdg) = std::env::var("XDG_CONFIG_HOME") {
-            if !xdg.trim().is_empty() {
-                return PathBuf::from(xdg).join("wide");
-            }
-        }
-        if let Ok(home) = std::env::var("HOME") {
-            if !home.trim().is_empty() {
-                return PathBuf::from(home).join(".config").join("wide");
-            }
-        }
-        std::env::temp_dir().join("wide")
-    }
 }
 
 fn resolve_webview_user_data_dir(exe_dir: &Path) -> PathBuf {
@@ -1083,20 +1069,6 @@ fn resolve_webview_user_data_dir(exe_dir: &Path) -> PathBuf {
             }
         }
         std::env::temp_dir().join(PKG_NAME).join("WebView2")
-    }
-    #[cfg(not(windows))]
-    {
-        if let Ok(xdg) = std::env::var("XDG_DATA_HOME") {
-            if !xdg.trim().is_empty() {
-                return PathBuf::from(xdg).join(PKG_NAME).join("webview");
-            }
-        }
-        if let Ok(home) = std::env::var("HOME") {
-            if !home.trim().is_empty() {
-                return PathBuf::from(home).join(".local").join("share").join(PKG_NAME).join("webview");
-            }
-        }
-        std::env::temp_dir().join(PKG_NAME).join("webview")
     }
 }
 
@@ -1232,14 +1204,6 @@ fn handle_show_in_folder(raw_path: &str) {
     #[cfg(target_os = "macos")]
     {
         let _ = Command::new("open").args(["-R", raw_path]).spawn();
-    }
-    #[cfg(target_os = "linux")]
-    {
-        let target = Path::new(raw_path)
-            .parent()
-            .and_then(|p| p.to_str())
-            .unwrap_or(raw_path);
-        let _ = Command::new("xdg-open").arg(target).spawn();
     }
 }
 
@@ -1666,15 +1630,7 @@ fn build_child_browser_tab(
             })));
         });
 
-    #[cfg(not(target_os = "linux"))]
-    {
-        Ok(builder.build_as_child(window)?)
-    }
-    #[cfg(target_os = "linux")]
-    {
-        let _ = window;
-        Err("Child webview requires GTK container on Linux".into())
-    }
+    Ok(builder.build_as_child(window)?)
 }
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
@@ -1966,10 +1922,6 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                                             #[cfg(target_os = "macos")]
                                             {
                                                 Command::new("open").arg(url.trim()).spawn().is_ok()
-                                            }
-                                            #[cfg(target_os = "linux")]
-                                            {
-                                                Command::new("xdg-open").arg(url.trim()).spawn().is_ok()
                                             }
                                         } else {
                                             false
